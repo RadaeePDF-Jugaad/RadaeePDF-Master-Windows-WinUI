@@ -41,6 +41,43 @@ namespace RadaeeWinUI.Controls
             ExpandAllNodes(OutlineTreeView.RootNodes);
         }
 
+        /// <summary>
+        /// Load an EPUB table of contents.
+        /// Unlike a PDF root outline, firstNav is the first entry itself (siblings through Next).
+        /// Entries pointing to an unknown page have PageIndex -1.
+        /// </summary>
+        public void LoadOutline(EPUBNav firstNav)
+        {
+            OutlineTreeView.RootNodes.Clear();
+
+            for (var nav = firstNav; nav != null; nav = nav.Next)
+            {
+                OutlineTreeView.RootNodes.Add(BuildNavTree(nav));
+            }
+
+            ExpandAllNodes(OutlineTreeView.RootNodes);
+        }
+
+        private TreeViewNode BuildNavTree(EPUBNav nav)
+        {
+            string label = nav.label;
+            var node = new TreeViewNode
+            {
+                Content = new OutlineItem
+                {
+                    Title = string.IsNullOrEmpty(label) ? "Untitled" : label,
+                    PageIndex = nav.dest
+                }
+            };
+
+            for (var child = nav.Child; child != null; child = child.Next)
+            {
+                node.Children.Add(BuildNavTree(child));
+            }
+
+            return node;
+        }
+
         private TreeViewNode? BuildOutlineTree(PDFOutline outline)
         {
             if (outline == null)

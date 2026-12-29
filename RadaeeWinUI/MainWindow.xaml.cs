@@ -109,13 +109,16 @@ namespace RadaeeWinUI
         {
             bool isLoaded = ViewModel.IsDocumentLoaded;
             bool isPdf = isLoaded && ViewModel.CurrentDocumentType == DocumentType.PDF;
+            // EPUB uses the Tools menu only for its table of contents (no search, no attachments).
+            bool isEpubWithToc = isLoaded && HasEPUBTableOfContents();
             Visibility documentVisibility = isLoaded ? Visibility.Visible : Visibility.Collapsed;
             Visibility pdfVisibility = isPdf ? Visibility.Visible : Visibility.Collapsed;
 
             DocumentNameText.Text = isLoaded ? Path.GetFileName(ViewModel.DocumentInfo?.FilePath ?? string.Empty) : string.Empty;
             DocumentCommandsSeparator.Visibility = documentVisibility;
             BtnView.Visibility = documentVisibility;
-            BtnTools.Visibility = pdfVisibility;
+            BtnTools.Visibility = isPdf || isEpubWithToc ? Visibility.Visible : Visibility.Collapsed;
+            MenuSearch.Visibility = pdfVisibility;
             BtnAnnotations.Visibility = pdfVisibility;
             BtnFields.Visibility = pdfVisibility;
         }
@@ -140,6 +143,13 @@ namespace RadaeeWinUI
             }
         }
 
+        private bool HasEPUBTableOfContents()
+        {
+            return ViewModel.GetCurrentDocument() is EPUBDocumentWrapper epubWrapper
+                && epubWrapper.IsOpened
+                && epubWrapper.InnerDoc.GetRootNav() != null;
+        }
+
         private void SetViewModeChecked(ViewMode mode)
         {
             ViewModeSinglePage.IsChecked = mode == ViewMode.SinglePage;
@@ -155,7 +165,7 @@ namespace RadaeeWinUI
                 float zoomLevel = ViewModel.PDFViewModel.CurrentPDFView.ZoomLevel;
                 ZoomLevelText.Text = $"{(int)(zoomLevel * 100)}%";
             }
-            else if (ViewModel.CurrentDocumentType == DocumentType.DOCX && ViewModel.DOCXViewModel.CurrentDOCXView != null)
+            else if (ViewModel.CurrentDocumentType.UsesDOCXView() && ViewModel.DOCXViewModel.CurrentDOCXView != null)
             {
                 float zoomLevel = ViewModel.DOCXViewModel.CurrentDOCXView.ZoomLevel;
                 ZoomLevelText.Text = $"{(int)(zoomLevel * 100)}%";
@@ -191,38 +201,49 @@ namespace RadaeeWinUI
 
                 UpdateAttachmentButtonVisibility();
             }
-            else if (doc.Type == DocumentType.DOCX)
+            else if (doc.Type.UsesDOCXView())
             {
                 ViewModel.DOCXViewModel.SwitchViewMode(ViewMode.SinglePage);
                 DOCXViewContainer.Content = ViewModel.DOCXViewModel.CurrentDOCXView;
                 DOCXViewContainer.Visibility = Visibility.Visible;
                 PDFViewContainer.Visibility = Visibility.Collapsed;
                 SearchToolbar.Visibility = Visibility.Collapsed;
-                MenuOutline.Visibility = Visibility.Collapsed;
+                // EPUB has a table of contents; DOCX has none.
+                MenuOutline.Visibility = HasEPUBTableOfContents() ? Visibility.Visible : Visibility.Collapsed;
                 MenuAttachment.Visibility = Visibility.Collapsed;
             }
             SetViewModeChecked(ViewMode.SinglePage);
             UpdateCommandBarState();
         }
 
-        private async void ShowPDFOutline()
+        private async void ShowOutline()
         {
+            var dialog = new OutlineDialog();
             var doc = ViewModel.GetCurrentDocument();
             if (doc is PDFDocumentWrapper pdfWrapper)
             {
                 var outline = pdfWrapper.InnerDoc.GetRootOutline();
-                if (outline != null)
-                {
-                    var dialog = new OutlineDialog();
-                    dialog.LoadOutline(outline);
+                if (outline == null)
+                    return;
+                dialog.LoadOutline(outline);
+            }
+            else if (doc is EPUBDocumentWrapper epubWrapper)
+            {
+                var nav = epubWrapper.InnerDoc.GetRootNav();
+                if (nav == null)
+                    return;
+                dialog.LoadOutline(nav);
+            }
+            else
+            {
+                return;
+            }
 
-                    await dialog.ShowAsync();
+            await dialog.ShowAsync();
 
-                    if (dialog.SelectedPageIndex >= 0)
-                    {
-                        ViewModel.GoToPage(dialog.SelectedPageIndex);
-                    }
-                }
+            if (dialog.SelectedPageIndex >= 0)
+            {
+                ViewModel.GoToPage(dialog.SelectedPageIndex);
             }
         }
 
@@ -361,7 +382,7 @@ namespace RadaeeWinUI
                 ViewModel.PDFViewModel.CurrentPDFView.vSetZoom(newZoom);
                 UpdateZoomLevel();
             }
-            else if (ViewModel.CurrentDocumentType == DocumentType.DOCX && ViewModel.DOCXViewModel.CurrentDOCXView != null)
+            else if (ViewModel.CurrentDocumentType.UsesDOCXView() &&ViewModel.DOCXViewModel.CurrentDOCXView != null)
             {
                 float currentZoom = ViewModel.DOCXViewModel.CurrentDOCXView.ZoomLevel;
                 float newZoom = Math.Min(currentZoom * 1.2f, 5.0f);
@@ -379,7 +400,7 @@ namespace RadaeeWinUI
                 ViewModel.PDFViewModel.CurrentPDFView.vSetZoom(newZoom);
                 UpdateZoomLevel();
             }
-            else if (ViewModel.CurrentDocumentType == DocumentType.DOCX && ViewModel.DOCXViewModel.CurrentDOCXView != null)
+            else if (ViewModel.CurrentDocumentType.UsesDOCXView() &&ViewModel.DOCXViewModel.CurrentDOCXView != null)
             {
                 float currentZoom = ViewModel.DOCXViewModel.CurrentDOCXView.ZoomLevel;
                 float newZoom = Math.Max(currentZoom / 1.2f, 0.5f);
@@ -395,7 +416,7 @@ namespace RadaeeWinUI
                 ViewModel.PDFViewModel.CurrentPDFView.vSetZoom(1.0f);
                 UpdateZoomLevel();
             }
-            else if (ViewModel.CurrentDocumentType == DocumentType.DOCX && ViewModel.DOCXViewModel.CurrentDOCXView != null)
+            else if (ViewModel.CurrentDocumentType.UsesDOCXView() &&ViewModel.DOCXViewModel.CurrentDOCXView != null)
             {
                 ViewModel.DOCXViewModel.CurrentDOCXView.vSetZoom(1.0f);
                 UpdateZoomLevel();
@@ -409,7 +430,7 @@ namespace RadaeeWinUI
 
             if (ViewModel.CurrentDocumentType == DocumentType.PDF)
                 ViewModel.PDFViewModel.SwitchViewMode(mode);
-            else if (ViewModel.CurrentDocumentType == DocumentType.DOCX)
+            else if (ViewModel.CurrentDocumentType.UsesDOCXView())
                 ViewModel.DOCXViewModel.SwitchViewMode(mode);
             SetViewModeChecked(mode);
         }
@@ -439,7 +460,7 @@ namespace RadaeeWinUI
 
         private void Outline_Click(object sender, RoutedEventArgs e)
         {
-            ShowPDFOutline();
+            ShowOutline();
         }
 
         private void UpdateAttachmentButtonVisibility()

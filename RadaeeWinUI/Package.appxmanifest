@@ -82,6 +82,10 @@
         <ActivatableClass ActivatableClassId="RDUILib.DOCXDoc" ThreadingModel="both" />
         <ActivatableClass ActivatableClassId="RDUILib.DOCXPage" ThreadingModel="both" />
         <ActivatableClass ActivatableClassId="RDUILib.DOCXFinder" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="RDUILib.EPUBDoc" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="RDUILib.EPUBPage" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="RDUILib.EPUBFinder" ThreadingModel="both" />
+        <ActivatableClass ActivatableClassId="RDUILib.EPUBNav" ThreadingModel="both" />
       </InProcessServer>
     </Extension>
   </Extensions>

@@ -399,7 +399,7 @@ namespace RadaeeWinUI.Controls.DOCXView
             if (mDocument == null || !mDocument.IsOpened || _renderService == null)
                 return;
 
-            if (mDocument is not DOCXDocumentWrapper docxWrapper)
+            if (mDocument is not IRenderableDocument renderableDoc)
                 return;
 
             if (!_pageContainers.ContainsKey(pageIndex))
@@ -416,7 +416,7 @@ namespace RadaeeWinUI.Controls.DOCXView
 
             try
             {
-                var page = docxWrapper.InnerDoc.GetPage(pageIndex);
+                var page = renderableDoc.GetRenderablePage(pageIndex);
                 if (page == null)
                     return;
 

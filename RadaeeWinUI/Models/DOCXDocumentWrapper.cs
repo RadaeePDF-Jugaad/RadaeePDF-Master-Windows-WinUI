@@ -2,8 +2,24 @@ using RDUILib;
 
 namespace RadaeeWinUI.Models
 {
-    public class DOCXDocumentWrapper : IDocument
+    public class DOCXDocumentWrapper : IRenderableDocument
     {
+        private sealed class RenderablePage : IRenderablePage
+        {
+            private readonly DOCXPage _page;
+
+            public RenderablePage(DOCXPage page)
+            {
+                _page = page;
+            }
+
+            public bool Render(RDDIB dib, float scale, int orgx, int orgy, int quality)
+            {
+                _page.RenderPrepare(dib);
+                return _page.Render(dib, scale, orgx, orgy, quality);
+            }
+        }
+
         private readonly DOCXDoc _docxDoc;
         private bool _isOpened;
 
@@ -27,6 +43,14 @@ namespace RadaeeWinUI.Models
         public float GetPageHeight(int pageIndex)
         {
             return _docxDoc.GetPageHeight(pageIndex);
+        }
+
+        public IRenderablePage? GetRenderablePage(int pageIndex)
+        {
+            if (!_isOpened)
+                return null;
+            DOCXPage page = _docxDoc.GetPage(pageIndex);
+            return page != null ? new RenderablePage(page) : null;
         }
 
         public void Close()

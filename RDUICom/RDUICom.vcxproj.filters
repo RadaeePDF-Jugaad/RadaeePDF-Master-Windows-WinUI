@@ -41,11 +41,17 @@
     <ClCompile Include="DOCXDoc.cpp" />
     <ClCompile Include="DOCXPage.cpp" />
     <ClCompile Include="DOCXFinder.cpp" />
+    <ClCompile Include="EPUBDoc.cpp" />
+    <ClCompile Include="EPUBPage.cpp" />
+    <ClCompile Include="EPUBFinder.cpp" />
+    <ClCompile Include="EPUBNav.cpp" />
+    <ClCompile Include="RDLibLinkFix.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
     <ClInclude Include="UICom.h" />
     <ClInclude Include="UIDOCX.h" />
+    <ClInclude Include="UIEPUB.h" />
     <ClInclude Include="UIPDF.h" />
     <ClInclude Include="PDFPage.h" />
     <ClInclude Include="RDGlobal.h" />
@@ -75,6 +81,10 @@
     <ClInclude Include="DOCXDoc.h" />
     <ClInclude Include="DOCXPage.h" />
     <ClInclude Include="DOCXFinder.h" />
+    <ClInclude Include="EPUBDoc.h" />
+    <ClInclude Include="EPUBPage.h" />
+    <ClInclude Include="EPUBFinder.h" />
+    <ClInclude Include="EPUBNav.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="RDUICom.def" />
@@ -115,5 +125,9 @@
     <Midl Include="DOCXDoc.idl" />
     <Midl Include="DOCXPage.idl" />
     <Midl Include="DOCXFinder.idl" />
+    <Midl Include="EPUBDoc.idl" />
+    <Midl Include="EPUBPage.idl" />
+    <Midl Include="EPUBFinder.idl" />
+    <Midl Include="EPUBNav.idl" />
   </ItemGroup>
 </Project>

@@ -24,6 +24,10 @@ namespace RadaeeWinUI.Services
                 {
                     return await OpenDOCXAsync(file, password);
                 }
+                else if (extension == ".epub")
+                {
+                    return await OpenEPUBAsync(file, password);
+                }
                 else
                 {
                     System.Diagnostics.Debug.WriteLine($"Unsupported file type: {extension}");
@@ -72,6 +76,24 @@ namespace RadaeeWinUI.Services
             else
             {
                 System.Diagnostics.Debug.WriteLine($"Failed to open DOCX document, error code: {ret}");
+                return null;
+            }
+        }
+
+        private async Task<IDocument?> OpenEPUBAsync(StorageFile file, string password)
+        {
+            IRandomAccessStream stream = await file.OpenAsync(FileAccessMode.Read);
+            EPUBDoc doc = new EPUBDoc();
+            int ret = doc.Open(stream, password);
+
+            if (ret == 0)
+            {
+                return new EPUBDocumentWrapper(doc);
+            }
+            else
+            {
+                // 2 (err_open): the native open failed; 5 (err_bad_file): the book has no page.
+                System.Diagnostics.Debug.WriteLine($"Failed to open EPUB document {file.Path}, error code: {ret}");
                 return null;
             }
         }

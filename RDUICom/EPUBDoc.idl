@@ -1,0 +1,23 @@
+import "RDGlobal.idl";
+import "PDFDoc.idl";
+import "EPUBPage.idl";
+import "EPUBNav.idl";
+
+namespace RDUILib
+{
+    [default_interface]
+    runtimeclass EPUBDoc
+    {
+        EPUBDoc();
+        Int32 OpenPath(String path, String password);
+        Int32 Open(Windows.Storage.Streams.IRandomAccessStream stream, String password);
+        Boolean IsOpened{ get; };
+        Int32 PageCount{ get; };
+        Single PageWidth{ get; };
+        Single PageHeight{ get; };
+        EPUBPage GetPage(Int32 pageno);
+        EPUBNav GetRootNav();
+        Boolean ExportPDF(PDFDoc pdf);
+        void Close();
+    }
+}

@@ -125,6 +125,7 @@ namespace RadaeeWinUI.ViewModels
             };
             picker.FileTypeFilter.Add(".pdf");
             picker.FileTypeFilter.Add(".docx");
+            picker.FileTypeFilter.Add(".epub");
 
             var window = App.MainWindow;
             var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
@@ -152,6 +153,11 @@ namespace RadaeeWinUI.ViewModels
             _pdfViewModel.OnDocumentClosed();
             _docxViewModel.OnDocumentClosed();
             _documentManager.CloseDocument(_currentDocument);
+            _currentDocument = null;
+            // Raise the change even when a document was loaded before, so that MainWindow
+            // rebuilds the view for the new document type (PDF or DOCX/EPUB view container),
+            // and shows the empty state if the new document fails to open.
+            IsDocumentLoaded = false;
 
             _currentDocument = await _documentManager.OpenDocumentAsync(file, password);
 
@@ -165,19 +171,14 @@ namespace RadaeeWinUI.ViewModels
                 }
                 _navigationService.SetTotalPages(DocumentInfo?.PageCount ?? 0);
                 _navigationService.GoToPage(0);
-                bool wasLoaded = _isDocumentLoaded;
                 IsDocumentLoaded = true;
-                if (wasLoaded)
-                {
-                    OnPropertyChanged(nameof(IsDocumentLoaded));
-                }
 
                 if (_currentDocumentType == DocumentType.PDF && _currentDocument is PDFDocumentWrapper pdfWrapper)
                 {
                     _pdfViewModel.OnDocumentLoaded(pdfWrapper.InnerDoc);
                     UpdateAttachmentStatus();
                 }
-                else if (_currentDocumentType == DocumentType.DOCX)
+                else if (_currentDocumentType.UsesDOCXView())
                 {
                     _docxViewModel.OnDocumentLoaded(_currentDocument);
                     HasAttachments = false;
@@ -205,7 +206,7 @@ namespace RadaeeWinUI.ViewModels
                 if (_pdfViewModel.CurrentPDFView != null)
                     _pdfViewModel.CurrentPDFView.vPageGoto(pageIndex);
             }
-            else if (_currentDocumentType == DocumentType.DOCX)
+            else if (_currentDocumentType.UsesDOCXView())
             {
                 if (_docxViewModel.CurrentDOCXView != null)
                     _docxViewModel.CurrentDOCXView.vPageGoto(pageIndex);

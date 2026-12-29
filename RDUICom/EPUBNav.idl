@@ -1,0 +1,12 @@
+namespace RDUILib
+{
+    [default_interface]
+    runtimeclass EPUBNav
+    {
+        EPUBNav(Int64 doc, Int64 hand);
+        EPUBNav Next{ get; };
+        EPUBNav Child{ get; };
+        String label{ get; };
+        Int32 dest{ get; };
+    }
+}

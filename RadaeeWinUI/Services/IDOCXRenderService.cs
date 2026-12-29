@@ -9,8 +9,8 @@ namespace RadaeeWinUI.Services
 {
     public interface IDOCXRenderService
     {
-        Task<WriteableBitmap?> RenderPageAsync(DOCXPage page, int width, int height, RenderOptions options, CancellationToken cancellationToken = default);
-        Task RenderPageTiledAsync(int pageIndex, DOCXPage page, int width, int height, RenderOptions options, Action<TileRenderResult> tileCallback, CancellationToken cancellationToken = default);
+        Task<WriteableBitmap?> RenderPageAsync(IRenderablePage page, int width, int height, RenderOptions options, CancellationToken cancellationToken = default);
+        Task RenderPageTiledAsync(int pageIndex, IRenderablePage page,int width, int height, RenderOptions options, Action<TileRenderResult> tileCallback, CancellationToken cancellationToken = default);
         string GenerateCacheKey(int pageIndex, int width, int height, RenderOptions options);
         void CacheRenderedPage(string cacheKey, WriteableBitmap bitmap);
         WriteableBitmap? GetCachedPage(string cacheKey);

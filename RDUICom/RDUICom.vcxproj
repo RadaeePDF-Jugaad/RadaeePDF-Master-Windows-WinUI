@@ -152,6 +152,10 @@
     <ClInclude Include="DOCXDoc.h" />
     <ClInclude Include="DOCXFinder.h" />
     <ClInclude Include="DOCXPage.h" />
+    <ClInclude Include="EPUBDoc.h" />
+    <ClInclude Include="EPUBFinder.h" />
+    <ClInclude Include="EPUBNav.h" />
+    <ClInclude Include="EPUBPage.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="PDFAnnot.h" />
     <ClInclude Include="PDFDoc.h">
@@ -183,12 +187,18 @@
     <ClInclude Include="RDSoftBmp.h" />
     <ClInclude Include="UICom.h" />
     <ClInclude Include="UIDOCX.h" />
+    <ClInclude Include="UIEPUB.h" />
     <ClInclude Include="UIPDF.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="DOCXDoc.cpp" />
     <ClCompile Include="DOCXFinder.cpp" />
     <ClCompile Include="DOCXPage.cpp" />
+    <ClCompile Include="EPUBDoc.cpp" />
+    <ClCompile Include="EPUBFinder.cpp" />
+    <ClCompile Include="EPUBNav.cpp" />
+    <ClCompile Include="EPUBPage.cpp" />
+    <ClCompile Include="RDLibLinkFix.cpp" />
     <ClCompile Include="pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
@@ -224,6 +234,10 @@
     <Midl Include="DOCXDoc.idl" />
     <Midl Include="DOCXFinder.idl" />
     <Midl Include="DOCXPage.idl" />
+    <Midl Include="EPUBDoc.idl" />
+    <Midl Include="EPUBFinder.idl" />
+    <Midl Include="EPUBNav.idl" />
+    <Midl Include="EPUBPage.idl" />
     <Midl Include="PDFAnnot.idl" />
     <Midl Include="PDFDoc.idl">
       <SubType>Code</SubType>
@@ -270,7 +284,7 @@
     <Import Project="packages\Microsoft.ProjectReunion.Foundation.0.8.12\build\native\Microsoft.ProjectReunion.Foundation.targets" Condition="Exists('packages\Microsoft.ProjectReunion.Foundation.0.8.12\build\native\Microsoft.ProjectReunion.Foundation.targets')" />
     <Import Project="packages\Microsoft.ProjectReunion.WinUI.0.8.12\build\native\Microsoft.ProjectReunion.WinUI.targets" Condition="Exists('packages\Microsoft.ProjectReunion.WinUI.0.8.12\build\native\Microsoft.ProjectReunion.WinUI.targets')" />
     <Import Project="..\packages\Microsoft.Windows.CppWinRT.2.0.210211.2\build\native\Microsoft.Windows.CppWinRT.targets" Condition="Exists('..\packages\Microsoft.Windows.CppWinRT.2.0.210211.2\build\native\Microsoft.Windows.CppWinRT.targets')" />
-    <Import Project="..\packages\RadaeePDF.Master.Native.1.0.16\build\native\RadaeePDF.Master.Native.targets" Condition="Exists('..\packages\RadaeePDF.Master.Native.1.0.16\build\native\RadaeePDF.Master.Native.targets')" />
+    <Import Project="..\packages\RadaeePDF.Master.Native.1.0.17\build\native\RadaeePDF.Master.Native.targets" Condition="Exists('..\packages\RadaeePDF.Master.Native.1.0.17\build\native\RadaeePDF.Master.Native.targets')" />
   </ImportGroup>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
@@ -285,6 +299,6 @@
     <Error Condition="!Exists('packages\Microsoft.ProjectReunion.WinUI.0.8.12\build\native\Microsoft.ProjectReunion.WinUI.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.ProjectReunion.WinUI.0.8.12\build\native\Microsoft.ProjectReunion.WinUI.targets'))" />
     <Error Condition="!Exists('..\packages\Microsoft.Windows.CppWinRT.2.0.210211.2\build\native\Microsoft.Windows.CppWinRT.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Windows.CppWinRT.2.0.210211.2\build\native\Microsoft.Windows.CppWinRT.props'))" />
     <Error Condition="!Exists('..\packages\Microsoft.Windows.CppWinRT.2.0.210211.2\build\native\Microsoft.Windows.CppWinRT.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Windows.CppWinRT.2.0.210211.2\build\native\Microsoft.Windows.CppWinRT.targets'))" />
-    <Error Condition="!Exists('..\packages\RadaeePDF.Master.Native.1.0.16\build\native\RadaeePDF.Master.Native.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\RadaeePDF.Master.Native.1.0.16\build\native\RadaeePDF.Master.Native.targets'))" />
+    <Error Condition="!Exists('..\packages\RadaeePDF.Master.Native.1.0.17\build\native\RadaeePDF.Master.Native.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\RadaeePDF.Master.Native.1.0.17\build\native\RadaeePDF.Master.Native.targets'))" />
   </Target>
 </Project>

@@ -24,7 +24,7 @@ namespace RadaeeWinUI.Services
         private readonly ConcurrentDictionary<string, byte[]> _tileCache = new();
         private const int MaxTileCacheEntries = 200;
 
-        // Serializes all native DOCX library calls (DOCX_Page_render, RDDIB, etc.)
+        // Serializes all native DOCX/EPUB library calls (DOCX_Page_render, EPUB_Page_render, RDDIB, etc.)
         // to prevent concurrent access from multiple Task.Run threads which causes
         // memory corruption crashes in the statically linked native library.
         private readonly SemaphoreSlim _nativeRenderLock = new(1, 1);
@@ -47,7 +47,7 @@ namespace RadaeeWinUI.Services
         }
 
         /// <summary>
-        /// Maps RD_RENDER_MODE to an integer quality value for DOCX_Page_render.
+        /// Maps RD_RENDER_MODE to an integer quality value for IRenderablePage.Render.
         /// </summary>
         private static int MapRenderModeToQuality(RD_RENDER_MODE mode)
         {
@@ -59,7 +59,7 @@ namespace RadaeeWinUI.Services
             };
         }
 
-        public async Task<WriteableBitmap?> RenderPageAsync(DOCXPage page, int width, int height, RenderOptions options, CancellationToken cancellationToken = default)
+        public async Task<WriteableBitmap?> RenderPageAsync(IRenderablePage page, int width, int height, RenderOptions options, CancellationToken cancellationToken = default)
         {
             if (width <= 0 || height <= 0)
                 return null;
@@ -87,7 +87,6 @@ namespace RadaeeWinUI.Services
 
                             int quality = MapRenderModeToQuality(options.RenderMode);
 
-                            page.RenderPrepare(dib);
                             bool success = page.Render(dib, options.Scale, 0, 0, quality);
 
                             if (success)
@@ -133,7 +132,7 @@ namespace RadaeeWinUI.Services
             }
         }
 
-        public async Task RenderPageTiledAsync(int pageIndex, DOCXPage page, int width, int height, RenderOptions options, Action<TileRenderResult> tileCallback, CancellationToken cancellationToken = default)
+        public async Task RenderPageTiledAsync(int pageIndex, IRenderablePage page, int width, int height, RenderOptions options, Action<TileRenderResult> tileCallback, CancellationToken cancellationToken = default)
         {
             if (width <= 0 || height <= 0)
                 return;
@@ -373,12 +372,12 @@ namespace RadaeeWinUI.Services
         }
 
         /// <summary>
-        /// Renders a single tile of a DOCX page.
-        /// DOCXPage.Render uses (dib, scale, orgx, orgy, quality) where orgx/orgy
+        /// Renders a single tile of a page (DOCX or EPUB).
+        /// IRenderablePage.Render uses (dib, scale, orgx, orgy, quality) where orgx/orgy
         /// specify the pixel origin offset, effectively shifting the rendered content
         /// so that only the tile region is captured in the tile-sized DIB.
         /// </summary>
-        private byte[]? RenderSingleTile(DOCXPage page, TileInfo tile, RenderOptions options, CancellationToken cancellationToken)
+        private byte[]? RenderSingleTile(IRenderablePage page, TileInfo tile, RenderOptions options, CancellationToken cancellationToken)
         {
             try
             {
@@ -393,7 +392,6 @@ namespace RadaeeWinUI.Services
 
                 int quality = MapRenderModeToQuality(options.RenderMode);
 
-                page.RenderPrepare(tileDib);
                 bool success = page.Render(tileDib, options.Scale, tile.X, tile.Y, quality);
 
                 if (success)

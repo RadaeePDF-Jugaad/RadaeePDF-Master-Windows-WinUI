@@ -151,7 +151,7 @@
 
         <Grid Grid.Row="2">
             <TextBlock x:Name="EmptyMessage"
-                       Text="Open a PDF or DOCX document to start viewing"
+                       Text="Open a PDF, DOCX or EPUB document to start viewing"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
                        FontSize="20"

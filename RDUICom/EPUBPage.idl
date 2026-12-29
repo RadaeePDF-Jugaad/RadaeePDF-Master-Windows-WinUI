@@ -1,0 +1,24 @@
+import "RDGlobal.idl";
+import "RDDIB.idl";
+import "EPUBFinder.idl";
+
+namespace RDUILib
+{
+    [default_interface]
+    runtimeclass EPUBPage
+    {
+        EPUBPage(Int64 hand);
+        Int64 Handle{ get; };
+        Boolean Render(RDDIB dib, Single scale, Int32 orgx, Int32 orgy);
+        void ObjsStart();
+        Int32 ObjsGetCharCount();
+        Int32 ObjsGetCharUnicode(Int32 index);
+        RDRect ObjsGetCharRect(Int32 index);
+        Int32 ObjsGetCharIndex(Single x, Single y);
+        Int32 ObjsAlignWord(Int32 index, Int32 dir);
+        String ObjsGetString(Int32 from, Int32 to);
+        EPUBFinder GetFinder(String key, Boolean match_case, Boolean whole_word);
+        EPUBFinder GetFinder(String key, Boolean match_case, Boolean whole_word, Boolean skip_blanks);
+        void Close();
+    }
+}
