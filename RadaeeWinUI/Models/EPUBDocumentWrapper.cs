@@ -10,12 +10,19 @@ namespace RadaeeWinUI.Models
     {
         private sealed class RenderablePage : IRenderablePage
         {
+            // EPUB_Page_render costs almost the same for a small tile as for the whole page:
+            // render the page in one call, and split it only at high zoom to limit the DIB size
+            // (one block up to 4096 pixels, as in the UWP version).
+            private const int MaxTileSize = 4096;
+
             private readonly EPUBPage _page;
 
             public RenderablePage(EPUBPage page)
             {
                 _page = page;
             }
+
+            public int PreferredTileSize => MaxTileSize;
 
             // EPUB has no render quality and no RenderPrepare; the DIB is already filled
             // with the background color by the render service.
@@ -33,6 +40,8 @@ namespace RadaeeWinUI.Models
         }
 
         public DocumentType Type => DocumentType.EPUB;
+
+        public bool ShowCachedPagesWhileScrolling => true;
 
         public int PageCount => _epubDoc.PageCount;
 

@@ -140,6 +140,11 @@ namespace RadaeeWinUI.Services
             try
             {
                 int tileSize = options.TileSize > 0 ? options.TileSize : 512;
+                // The tile cache is limited by entry count, not by size: page-sized tiles would
+                // fill the memory. The rendered page is kept in the page cache anyway.
+                bool useTileCache = page.PreferredTileSize <= 0;
+                if (!useTileCache)
+                    tileSize = page.PreferredTileSize;
                 var tiles = GenerateTileGrid(width, height, tileSize);
                 AssignTilePriorities(tiles, options.ViewportRect);
 
@@ -165,7 +170,7 @@ namespace RadaeeWinUI.Services
                             string tileCacheKey = tile.GetCacheKey(pageIndex, options.Scale, false);
 
                             // Check tile cache
-                            if (_tileCache.TryGetValue(tileCacheKey, out var cachedData))
+                            if (useTileCache && _tileCache.TryGetValue(tileCacheKey, out var cachedData))
                             {
                                 tileCallback(new TileRenderResult(tile, cachedData, true));
                                 continue;
@@ -185,7 +190,8 @@ namespace RadaeeWinUI.Services
 
                             if (tileData != null && !cancellationToken.IsCancellationRequested)
                             {
-                                CacheTileData(tileCacheKey, tileData);
+                                if (useTileCache)
+                                    CacheTileData(tileCacheKey, tileData);
                                 tileCallback(new TileRenderResult(tile, tileData, true));
                             }
                         }
@@ -266,6 +272,11 @@ namespace RadaeeWinUI.Services
                 return entry.Bitmap;
             }
             return null;
+        }
+
+        public bool HasCachedPage(int pageIndex)
+        {
+            return _pageCache.Values.Any(entry => entry.PageIndex == pageIndex);
         }
 
         public void ClearCache()

@@ -14,6 +14,7 @@ namespace RadaeeWinUI.Services
         string GenerateCacheKey(int pageIndex, int width, int height, RenderOptions options);
         void CacheRenderedPage(string cacheKey, WriteableBitmap bitmap);
         WriteableBitmap? GetCachedPage(string cacheKey);
+        bool HasCachedPage(int pageIndex);
         void ClearCache();
         void ClearCache(int pageIndex);
         void ClearTileCache();

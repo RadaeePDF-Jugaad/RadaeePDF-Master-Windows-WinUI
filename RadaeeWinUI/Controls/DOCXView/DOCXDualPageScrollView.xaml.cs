@@ -532,8 +532,29 @@ namespace RadaeeWinUI.Controls.DOCXView
             if (Math.Abs(currentScrollOffset - _lastScrollOffset) > 1.0)
             {
                 _lastScrollOffset = currentScrollOffset;
+                ShowCachedPages(currentScrollOffset);
                 _scrollDebounceTimer?.Stop();
                 _scrollDebounceTimer?.Start();
+            }
+        }
+
+        /// <summary>
+        /// Shows the pages coming into view that are already rendered, without waiting for the end
+        /// of the scrolling. The other pages are created and rendered by UpdateVisiblePages.
+        /// </summary>
+        private void ShowCachedPages(double currentScrollOffset)
+        {
+            if (_isResizing || _layoutManager == null || _renderService == null)
+                return;
+
+            if (mDocument is not IRenderableDocument { IsOpened: true, ShowCachedPagesWhileScrolling: true })
+                return;
+
+            var pages = _layoutManager.CalculateLayout(0, currentScrollOffset, MainScrollViewer.ViewportWidth, MainScrollViewer.ViewportHeight);
+            foreach (var pageInfo in pages)
+            {
+                if (!_pageContainers.ContainsKey(pageInfo.PageIndex) && _renderService.HasCachedPage(pageInfo.PageIndex))
+                    CreatePageContainer(pageInfo);
             }
         }
 

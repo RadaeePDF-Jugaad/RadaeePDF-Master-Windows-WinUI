@@ -10,6 +10,14 @@ namespace RadaeeWinUI.Models
     public interface IRenderablePage
     {
         /// <summary>
+        /// Tile size in pixels this page needs, or 0 (default) to use RenderOptions.TileSize.
+        /// For formats whose native renderer processes the whole page on every call,
+        /// whatever the size of the DIB: small tiles multiply the render time.
+        /// Tiles of such a page can be as big as the page and are not kept in the tile cache.
+        /// </summary>
+        int PreferredTileSize => 0;
+
+        /// <summary>
         /// Render the page into the DIB.
         /// </summary>
         /// <param name="dib">Target DIB, already filled with the background color.</param>
